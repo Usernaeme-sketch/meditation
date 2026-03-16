@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Ma Méditation</title>
+<meta name="theme-color" content="#2d5a27">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Méditation">
+<link rel="manifest" href="./manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Jost:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #0d1a0d;
+    --bg-mid: #152415;
+    --green-dark: #2d5a27;
+    --green-mid: #4a8a3f;
+    --green-light: #7ab870;
+    --green-pale: #b8d9b0;
+    --gold: #c9a84c;
+    --gold-pale: #e8d4a0;
+    --cream: #f0ebe0;
+    --text: #e8e0d0;
+    --text-muted: #8a9e85;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    height: 100%; overflow: hidden;
+    font-family: 'Jost', sans-serif;
+    background: var(--bg-deep);
+    color: var(--text);
+    user-select: none;
+  }
+
+  /* BACKGROUND - animated forest layers */
+  .bg {
+    position: fixed; inset: 0; z-index: 0;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(74,138,63,0.15) 0%, transparent 60%),
+      radial-gradient(ellipse at 20% 100%, rgba(45,90,39,0.2) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 100%, rgba(45,90,39,0.15) 0%, transparent 50%),
+      linear-gradient(180deg, #0a140a 0%, #152415 40%, #0d1a0d 100%);
+  }
+
+  /* Floating particles */
+  .particles { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+  .particle {
+    position: absolute;
+    width: 2px; height: 2px;
+    background: var(--green-pale);
+    border-radius: 50%;
+    opacity: 0;
+    animation: float-up linear infinite;
+  }
+  @keyframes float-up {
+    0% { transform: translateY(0) translateX(0); opacity: 0; }
+    10% { opacity: 0.4; }
+    90% { opacity: 0.2; }
+    100% { transform: translateY(-100vh) translateX(30px); opacity: 0; }
+  }
+
+  /* MAIN LAYOUT */
+  .app {
+    position: relative; z-index: 10;
+    height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 2rem 1.5rem;
+    gap: 0;
+  }
+
+  /* INSTALL BANNER */
+  .install-banner {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(45,90,39,0.95); backdrop-filter: blur(10px);
+    padding: 0.75rem 1.2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 0.82rem; color: var(--green-pale);
+    border-bottom: 1px solid rgba(122,184,112,0.2);
+  }
+  .install-banner button { background: var(--green-light); color: var(--bg-deep); border: none; padding: 0.35rem 1rem; border-radius: 50px; font-family: 'Jost', sans-serif; font-size: 0.78rem; font-weight: 400; cursor: pointer; }
+  .btn-dismiss-install { background: transparent !important; color: var(--text-muted) !important; font-size: 1.1rem !important; padding: 0 !important; }
+
+  /* TITLE */
+  .title-area { text-align: center; margin-bottom: 3rem; }
+  .title-label {
+    font-size: 0.65rem; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--text-muted); margin-bottom: 0.6rem;
+  }
+  .title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.2rem; font-weight: 300; font-style: italic;
+    color: var(--cream); letter-spacing: 0.02em;
+    line-height: 1.2;
+  }
+  .title-line {
+    width: 40px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 0.8rem auto 0;
+  }
+
+  /* ORB - central breathing visual */
+  .orb-container {
+    position: relative;
+    width: 200px; height: 200px;
+    margin-bottom: 3rem;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .orb-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(122,184,112,0.15);
+    animation: breathe-ring 4s ease-in-out infinite;
+  }
+  .orb-ring:nth-child(1) { width: 200px; height: 200px; animation-delay: 0s; }
+  .orb-ring:nth-child(2) { width: 160px; height: 160px; animation-delay: 0.3s; border-color: rgba(122,184,112,0.2); }
+  .orb-ring:nth-child(3) { width: 120px; height: 120px; animation-delay: 0.6s; border-color: rgba(122,184,112,0.3); }
+
+  @keyframes breathe-ring {
+    0%, 100% { transform: scale(1); opacity: 0.4; }
+    50% { transform: scale(1.08); opacity: 0.8; }
+  }
+
+  .orb {
+    width: 90px; height: 90px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%,
+      rgba(122,184,112,0.6),
+      rgba(45,90,39,0.8) 60%,
+      rgba(13,26,13,0.9)
+    );
+    box-shadow:
+      0 0 30px rgba(74,138,63,0.3),
+      0 0 60px rgba(45,90,39,0.15),
+      inset 0 0 20px rgba(0,0,0,0.3);
+    animation: breathe-orb 4s ease-in-out infinite;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: box-shadow 0.3s;
+  }
+
+  .orb:active { box-shadow: 0 0 50px rgba(74,138,63,0.5), 0 0 80px rgba(45,90,39,0.3); }
+
+  @keyframes breathe-orb {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.06); box-shadow: 0 0 50px rgba(74,138,63,0.4), 0 0 80px rgba(45,90,39,0.2); }
+  }
+
+  .orb.playing { animation: breathe-orb-play 4s ease-in-out infinite; }
+  @keyframes breathe-orb-play {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 30px rgba(74,138,63,0.4), 0 0 60px rgba(45,90,39,0.2); }
+    50% { transform: scale(1.1); box-shadow: 0 0 60px rgba(122,184,112,0.5), 0 0 100px rgba(74,138,63,0.25); }
+  }
+
+  .play-icon {
+    color: rgba(240,235,224,0.85);
+    font-size: 1.8rem;
+    margin-left: 4px;
+    transition: opacity 0.3s;
+  }
+  .pause-icon {
+    color: rgba(240,235,224,0.85);
+    font-size: 1.4rem;
+    letter-spacing: 3px;
+    transition: opacity 0.3s;
+    display: none;
+  }
+
+  /* PROGRESS */
+  .progress-area { width: 100%; max-width: 280px; margin-bottom: 2rem; }
+
+  .time-row {
+    display: flex; justify-content: space-between;
+    font-size: 0.72rem; color: var(--text-muted);
+    margin-bottom: 0.6rem; letter-spacing: 0.05em;
+    font-weight: 300;
+  }
+
+  .progress-track {
+    width: 100%; height: 2px;
+    background: rgba(122,184,112,0.15);
+    border-radius: 2px; position: relative;
+    cursor: pointer;
+  }
+  .progress-fill {
+    height: 100%; border-radius: 2px;
+    background: linear-gradient(90deg, var(--green-dark), var(--green-light));
+    transition: width 0.5s linear;
+    position: relative;
+  }
+  .progress-fill::after {
+    content: '';
+    position: absolute; right: -4px; top: -3px;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--green-light);
+    box-shadow: 0 0 6px rgba(122,184,112,0.5);
+  }
+
+  /* STATUS */
+  .status {
+    font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--text-muted); text-align: center;
+    min-height: 1.2em; transition: color 0.5s;
+  }
+  .status.active { color: var(--green-pale); }
+
+  /* BOTTOM HINT */
+  .hint {
+    position: fixed; bottom: 2rem; left: 0; right: 0;
+    text-align: center;
+    font-size: 0.68rem; letter-spacing: 0.12em;
+    color: rgba(138,158,133,0.4);
+    text-transform: uppercase;
+  }
+
+  /* Leaf decorations */
+  .leaf {
+    position: fixed; pointer-events: none; z-index: 2;
+    opacity: 0.06;
+    font-size: 4rem;
+  }
+  .leaf-1 { top: 8%; left: -1rem; transform: rotate(-30deg); }
+  .leaf-2 { bottom: 15%; right: -0.5rem; transform: rotate(20deg); font-size: 5rem; }
+  .leaf-3 { top: 40%; left: -1.5rem; transform: rotate(45deg); font-size: 3rem; opacity: 0.04; }
+</style>
+</head>
+<body>
+
+<div class="bg"></div>
+
+<!-- Particles -->
+<div class="particles" id="particles"></div>
+
+<!-- Leaf decorations -->
+<div class="leaf leaf-1">🍃</div>
+<div class="leaf leaf-2">🌿</div>
+<div class="leaf leaf-3">🍀</div>
+
+<!-- Install banner -->
+<div class="install-banner" id="install-banner" style="display:none">
+  <span>📲 Installer sur l'écran d'accueil</span>
+  <div style="display:flex;gap:0.5rem;align-items:center">
+    <button onclick="installApp()">Installer</button>
+    <button class="btn-dismiss-install" onclick="document.getElementById('install-banner').style.display='none'">✕</button>
+  </div>
+</div>
+
+<div class="app">
+  <div class="title-area">
+    <div class="title-label">Méditation guidée</div>
+    <div class="title">Un moment<br>pour soi</div>
+    <div class="title-line"></div>
+  </div>
+
+  <div class="orb-container">
+    <div class="orb-ring"></div>
+    <div class="orb-ring"></div>
+    <div class="orb-ring"></div>
+    <div class="orb" id="orb" onclick="togglePlay()">
+      <span class="play-icon" id="play-icon">▶</span>
+      <span class="pause-icon" id="pause-icon">⏸</span>
+    </div>
+  </div>
+
+  <div class="progress-area">
+    <div class="time-row">
+      <span id="time-current">0:00</span>
+      <span id="time-total">--:--</span>
+    </div>
+    <div class="progress-track" id="progress-track" onclick="seekAudio(event)">
+      <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <div class="status" id="status">Appuie pour commencer</div>
+</div>
+
+<div class="hint">Ferme les yeux · Respire · Laisse-toi guider</div>
+
+<audio id="audio" src="./meditation.mp3" preload="auto"></audio>
+
+<script>
+// ─── PWA ─────────────────────────────────────────────────────────────────────
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault(); deferredPrompt = e;
+  document.getElementById('install-banner').style.display = 'flex';
+});
+function installApp() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(() => {
+    deferredPrompt = null;
+    document.getElementById('install-banner').style.display = 'none';
+  });
+}
+
+// ─── PARTICLES ───────────────────────────────────────────────────────────────
+const container = document.getElementById('particles');
+for (let i = 0; i < 18; i++) {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  p.style.left = Math.random() * 100 + '%';
+  p.style.bottom = '-10px';
+  p.style.animationDuration = (8 + Math.random() * 12) + 's';
+  p.style.animationDelay = (Math.random() * 15) + 's';
+  p.style.width = p.style.height = (1 + Math.random() * 2) + 'px';
+  container.appendChild(p);
+}
+
+// ─── AUDIO ───────────────────────────────────────────────────────────────────
+const audio = document.getElementById('audio');
+const orb = document.getElementById('orb');
+const playIcon = document.getElementById('play-icon');
+const pauseIcon = document.getElementById('pause-icon');
+const progressFill = document.getElementById('progress-fill');
+const timeCurrent = document.getElementById('time-current');
+const timeTotal = document.getElementById('time-total');
+const statusEl = document.getElementById('status');
+
+function formatTime(s) {
+  if (isNaN(s)) return '--:--';
+  const m = Math.floor(s / 60);
+  const sec = Math.floor(s % 60);
+  return m + ':' + String(sec).padStart(2, '0');
+}
+
+audio.addEventListener('loadedmetadata', () => {
+  timeTotal.textContent = formatTime(audio.duration);
+});
+
+audio.addEventListener('timeupdate', () => {
+  if (!audio.duration) return;
+  const pct = (audio.currentTime / audio.duration) * 100;
+  progressFill.style.width = pct + '%';
+  timeCurrent.textContent = formatTime(audio.currentTime);
+});
+
+audio.addEventListener('ended', () => {
+  orb.classList.remove('playing');
+  playIcon.style.display = 'block';
+  pauseIcon.style.display = 'none';
+  statusEl.textContent = 'Méditation terminée 🌿';
+  statusEl.classList.remove('active');
+  progressFill.style.width = '0%';
+  timeCurrent.textContent = '0:00';
+  audio.currentTime = 0;
+});
+
+function togglePlay() {
+  if (audio.paused) {
+    audio.play();
+    orb.classList.add('playing');
+    playIcon.style.display = 'none';
+    pauseIcon.style.display = 'block';
+    statusEl.textContent = 'En cours…';
+    statusEl.classList.add('active');
+  } else {
+    audio.pause();
+    orb.classList.remove('playing');
+    playIcon.style.display = 'block';
+    pauseIcon.style.display = 'none';
+    statusEl.textContent = 'En pause';
+    statusEl.classList.remove('active');
+  }
+}
+
+function seekAudio(e) {
+  const track = document.getElementById('progress-track');
+  const rect = track.getBoundingClientRect();
+  const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+  if (audio.duration) audio.currentTime = pct * audio.duration;
+}
+
+// Keep screen awake if supported
+if ('wakeLock' in navigator) {
+  audio.addEventListener('play', async () => {
+    try { await navigator.wakeLock.request('screen'); } catch(e) {}
+  });
+}
+</script>
+</body>
+</html>
